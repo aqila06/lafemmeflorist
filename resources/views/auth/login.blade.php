@@ -53,7 +53,7 @@
                                     Remember me
                                 </label>
                             </div>
-                            <a href="#" class="small text-decoration-none text-secondary">Lupa password?</a>
+                            <a href="{{ route('password.request') }}" class="small text-decoration-none text-secondary">Lupa password?</a>
                         </div>
 
                         <button type="submit" class="btn btn-rose w-100 py-2 fw-semibold" style="border-radius: 8px;">

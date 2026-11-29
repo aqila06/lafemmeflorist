@@ -27,6 +27,7 @@
                         <th>No</th>
                         <th>Nama</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -36,12 +37,18 @@
                             <td>{{ $index + 1 }}</td>
                             <td class="fw-semibold">{{ $item->name }}</td>
                             <td>{{ $item->email }}</td>
+                            <td>
+                                <span class="badge {{ $item->role == 'Admin' ? 'bg-primary' : 'bg-secondary' }}">
+                                    {{ $item->role }}
+                                </span>
+                            </td>
                             <td class="text-center">
                                 <div class="d-flex justify-content-center gap-2">
                                     <a href="{{ route('user.edit', $item->id) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
-                                    <form action="{{ route('user.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus user ini?')">
+                                    <form action="{{ route('user.destroy', $item->id) }}" method="POST"
+                                        onsubmit="return confirm('Hapus user ini?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -53,7 +60,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-4">Belum ada data user.</td>
+                            <td colspan="5" class="text-center text-muted py-4">Belum ada data user.</td>
                         </tr>
                     @endforelse
                 </tbody>
