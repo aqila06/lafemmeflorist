@@ -29,26 +29,29 @@ Route::get('/register', function () {
     return view('guest.register');
 })->name('register');
 
-// Menyimpan data registrasi ke tabel pelanggan di database
 Route::post('/register', function (Illuminate\Http\Request $request) {
     $request->validate([
-        'name'     => 'required|string|max:255',
-        'email'    => 'required|email',
+        'name' => 'required|string|max:255',
+        'email' => 'required|email',
         'username' => 'required|string|max:100',
         'password' => 'required',
     ]);
 
     DB::table('pelanggan')->insert([
         'nama_pelanggan' => $request->name,
-        'email'          => $request->email,
-        'no_hp'          => '08123456789', // default
-        'alamat'         => 'jl. bata',     // default
-        'created_at'     => now(),
-        'updated_at'     => now(),
+        'email' => $request->email,
+        'no_hp' => '08123456789',
+        'alamat' => 'jl. bata',
+        'created_at' => now(),
+        'updated_at' => now(),
     ]);
 
     return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
 })->name('register.process');
 
-Route::get('/auth', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/auth', [AuthController::class, 'loginProcess'])->name('login.process');
+// Route Login & Logout sesuai Modul Pertemuan 11
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('auth.logout');
