@@ -38,5 +38,6 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('checkislogin')
     ->name('auth.logout');
 
+// Route Forgot Password
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.update');

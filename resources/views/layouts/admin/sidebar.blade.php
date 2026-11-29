@@ -37,6 +37,6 @@
 
 <div class="sidebar-user">
   <img class="avatar-img avatar-sm" src="{{ asset('assets-admin/images/avatar/avatar.jpg') }}" alt="Admin Aqila">
-  <strong>Admin Aqila</strong>
+  <strong>Admin Lafemme</strong>
   <small>Active Workspace</small>
 </div>

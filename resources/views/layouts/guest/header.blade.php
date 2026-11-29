@@ -1,7 +1,7 @@
 <header>
   <nav class="site-nav" aria-label="Primary">
     <div class="container">
-      <a class="nav-brand" href="{{ route('home') }}">Lafemme Florist<span class="mark">.</span></a>
+      <a class="nav-brand" href="{{ route('home') }}" style="white-space: nowrap; flex-shrink: 0;">Lafemme Florist<span class="mark">.</span></a>
 
       <ul class="nav-links" id="primary-menu" style="flex-wrap: nowrap; white-space: nowrap;">
         <li><a href="{{ route('home') }}" style="white-space: nowrap;">Beranda</a></li>
