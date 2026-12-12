@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
+use App\Notifications\PelangganBaruNotification;
 use Illuminate\Http\Request;
 
 class PelangganController extends Controller
@@ -31,19 +32,22 @@ class PelangganController extends Controller
     {
         $request->validate([
             'nama_pelanggan' => 'required|string|max:100',
-            'email'          => 'required|email|max:100|unique:pelanggan,email',
-            'no_hp'          => 'required|string|max:20',
-            'alamat'         => 'required|string',
+            'email' => 'required|email|max:100|unique:pelanggan,email',
+            'no_hp' => 'required|string|max:20',
+            'alamat' => 'required|string',
         ]);
 
-        Pelanggan::create([
+        $pelanggan = Pelanggan::create([
             'nama_pelanggan' => $request->nama_pelanggan,
-            'email'          => $request->email,
-            'no_hp'          => $request->no_hp,
-            'alamat'         => $request->alamat,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp,
+            'alamat' => $request->alamat,
         ]);
+
+        $pelanggan->notify(new PelangganBaruNotification());
+
         return redirect()->route('pelanggan.index')
-            ->with('success', 'Data pelanggan berhasil ditambahkan!');
+            ->with('success', 'Data pelanggan berhasil ditambahkan dan email notifikasi terkirim!');
     }
 
     /**
@@ -72,18 +76,18 @@ class PelangganController extends Controller
         // 1. Validasi Input (mengecualikan pelanggan_id saat ini untuk pengecekan email unik)
         $request->validate([
             'nama_pelanggan' => 'required|string|max:255',
-            'email'          => 'required|email|unique:pelanggan,email,' . $id . ',pelanggan_id',
-            'no_hp'          => 'required|string|max:20',
-            'alamat'         => 'required|string',
+            'email' => 'required|email|unique:pelanggan,email,' . $id . ',pelanggan_id',
+            'no_hp' => 'required|string|max:20',
+            'alamat' => 'required|string',
         ]);
 
         // 2. Ambil data & lakukan update
         $pelanggan = Pelanggan::findOrFail($id);
         $pelanggan->update([
             'nama_pelanggan' => $request->nama_pelanggan,
-            'email'          => $request->email,
-            'no_hp'          => $request->no_hp,
-            'alamat'         => $request->alamat,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp,
+            'alamat' => $request->alamat,
         ]);
 
         // 3. Redirect kembali ke index dengan pesan sukses

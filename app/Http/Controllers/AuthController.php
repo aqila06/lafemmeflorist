@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\RegisterResetLinkNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -64,12 +65,14 @@ class AuthController extends Controller
             'password' => 'required|min:6|confirmed',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'Pelanggan',
         ]);
+        
+        $user->notify(new RegisterResetLinkNotification());
 
         return redirect()->route('login')
             ->with('success', 'Registrasi berhasil sebagai Pelanggan! Silakan login.');
