@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -23,7 +25,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
@@ -57,16 +59,16 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed',
         ]);
 
         User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
+            'name' => $request->name,
+            'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => 'Pelanggan',
+            'role' => 'Pelanggan',
         ]);
 
         return redirect()->route('login')
@@ -81,7 +83,7 @@ class AuthController extends Controller
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email|exists:users,email',
+            'email' => 'required|email|exists:users,email',
             'password' => 'required|min:6|confirmed',
         ]);
 
@@ -101,5 +103,45 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback()
+    {
+        try {
+            $googleUser = Socialite::driver('google')
+                ->setHttpClient(new \GuzzleHttp\Client(['verify' => false]))
+                ->stateless()
+                ->user();
+
+            $user = User::firstOrCreate(
+                ['email' => $googleUser->getEmail()],
+                [
+                    'name' => $googleUser->getName(),
+                    'password' => Hash::make(Str::random(16)),
+                    'role' => 'Pelanggan',
+                ]
+            );
+
+            Auth::login($user);
+            request()->session()->regenerate();
+            session(['last_login' => now()]);
+
+            if ($user->role === 'Admin') {
+                return redirect()->route('dashboard')
+                    ->with('success', 'Login berhasil sebagai Admin!');
+            }
+
+            return redirect()->route('home')
+                ->with('success', 'Login Google berhasil! Selamat datang, ' . $user->name);
+        } 
+        catch (\Throwable $e) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Gagal login menggunakan Google. Silakan coba lagi.']);
+        }
     }
 }

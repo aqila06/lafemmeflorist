@@ -41,3 +41,6 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Route Forgot Password
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
+Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
+Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
