@@ -1,7 +1,8 @@
 <header>
   <nav class="site-nav" aria-label="Primary">
     <div class="container">
-      <a class="nav-brand" href="{{ route('home') }}" style="white-space: nowrap; flex-shrink: 0;">Lafemme Florist<span class="mark">.</span></a>
+      <a class="nav-brand" href="{{ route('home') }}" style="white-space: nowrap; flex-shrink: 0;">Lafemme Florist<span
+          class="mark">.</span></a>
 
       <ul class="nav-links" id="primary-menu" style="flex-wrap: nowrap; white-space: nowrap;">
         <li><a href="{{ route('home') }}" style="white-space: nowrap;">Beranda</a></li>
@@ -24,11 +25,18 @@
         </button>
         @if(Auth::check())
           <div class="d-none d-lg-inline-flex align-items-center gap-2" style="white-space: nowrap;">
-            <span class="small fw-semibold text-dark">
-              {{ Auth::user()->name }}
-              <span class="badge rounded-pill"
-                style="background-color: #b54865; font-size: 0.7rem;">{{ Auth::user()->role }}</span>
-            </span>
+            <a href="{{ route('profile.edit') }}"
+              class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark" title="Edit Profil">
+              @if(Auth::user()->profile_photo)
+                <img src="{{ asset('storage/' . Auth::user()->profile_photo) }}" alt="Foto Profil"
+                  style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b54865;">
+              @endif
+              <span class="small fw-semibold text-dark">
+                {{ Auth::user()->name }}
+                <span class="badge rounded-pill"
+                  style="background-color: #b54865; font-size: 0.7rem;">{{ Auth::user()->role }}</span>
+              </span>
+            </a>
             <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
               @csrf
               <button type="submit" class="btn btn-sm px-3"

@@ -44,3 +44,9 @@ Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name(
 
 Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
 Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [UserController::class, 'editProfile'])->name('profile.edit');
+    Route::put('/profile', [UserController::class, 'updateProfile'])->name('profile.update');
+    Route::delete('/profile/photo', [UserController::class, 'deleteProfilePhoto'])->name('profile.photo.delete');
+});
