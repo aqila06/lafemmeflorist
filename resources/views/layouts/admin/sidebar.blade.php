@@ -36,7 +36,9 @@
 </nav>
 
 <div class="sidebar-user">
-  <img class="avatar-img avatar-sm" src="{{ asset('assets-admin/images/avatar/avatar.jpg') }}" alt="Admin Aqila">
+  <img class="avatar-img avatar-sm rounded-3 object-fit-cover"
+       src="{{ asset('assets-admin/images/logo.png') }}"
+       alt="Admin Lafemme">
   <strong>Admin Lafemme</strong>
   <small>Active Workspace</small>
 </div>
