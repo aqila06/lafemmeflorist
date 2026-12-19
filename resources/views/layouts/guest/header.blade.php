@@ -23,18 +23,17 @@
           <span>Keranjang</span>
           <span class="cart-count" aria-live="polite">0</span>
         </button>
+
         @if(Auth::check())
           <div class="d-none d-lg-inline-flex align-items-center gap-2" style="white-space: nowrap;">
             <a href="{{ route('profile.edit') }}"
-              class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark" title="Edit Profil">
+              class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark" title="Edit Profil ({{ Auth::user()->name }})">
               @if(Auth::user()->profile_photo)
                 <img src="{{ asset('storage/' . Auth::user()->profile_photo) }}" alt="Foto Profil"
                   style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b54865;">
               @endif
               <span class="small fw-semibold text-dark">
-                {{ Auth::user()->name }}
-                <span class="badge rounded-pill"
-                  style="background-color: #b54865; font-size: 0.7rem;">{{ Auth::user()->role }}</span>
+                {{ \Illuminate\Support\Str::before(Auth::user()->name, ' ') }}
               </span>
             </a>
             <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
