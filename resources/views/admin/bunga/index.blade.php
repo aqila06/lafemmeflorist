@@ -26,6 +26,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>No</th>
+                        <th>Foto</th>
                         <th>Nama Bunga</th>
                         <th>Harga</th>
                         <th>Stok</th>
@@ -37,6 +38,21 @@
                     @forelse ($bunga as $index => $item)
                         <tr>
                             <td>{{ $index + 1 }}</td>
+                            <td>
+                                @if ($item->images->count())
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="{{ asset('storage/' . $item->images->first()->image_path) }}"
+                                            alt="{{ $item->nama_bunga }}" class="rounded-3 border"
+                                            style="width: 55px; height: 55px; object-fit: cover;">
+                                        @if ($item->images->count() > 1)
+                                            <span
+                                                class="badge bg-secondary-subtle text-secondary">+{{ $item->images->count() - 1 }}</span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-muted small">Belum ada foto</span>
+                                @endif
+                            </td>
                             <td class="fw-semibold">{{ $item->nama_bunga }}</td>
                             <td>Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                             <td><span class="badge bg-info-subtle text-info px-2 py-1">{{ $item->stok }}</span></td>
@@ -46,7 +62,8 @@
                                     <a href="{{ route('bunga.edit', $item->bunga_id) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
-                                    <form action="{{ route('bunga.destroy', $item->bunga_id) }}" method="POST" onsubmit="return confirm('Hapus data bunga ini?')">
+                                    <form action="{{ route('bunga.destroy', $item->bunga_id) }}" method="POST"
+                                        onsubmit="return confirm('Hapus data bunga ini?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -58,7 +75,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Belum ada data bunga.</td>
+                            <td colspan="7" class="text-center text-muted py-4">Belum ada data bunga.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -11,7 +11,7 @@ class Bunga extends Model
 
     protected $table = 'bunga';
     protected $primaryKey = 'bunga_id';
-    
+
     protected $fillable = [
         'kategori_id', // Tambahkan kolom foreign key ini
         'nama_bunga',
@@ -24,5 +24,10 @@ class Bunga extends Model
     public function kategori()
     {
         return $this->belongsTo(Kategori::class, 'kategori_id', 'kategori_id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(BungaImage::class, 'bunga_id', 'bunga_id');
     }
 }

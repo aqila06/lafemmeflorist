@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bunga;
+use App\Models\BungaImage;
 use App\Models\Kategori;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BungaController extends Controller
 {
@@ -14,8 +16,7 @@ class BungaController extends Controller
      */
     public function index()
     {
-        // Mengambil data bunga beserta relasi kategorinya
-        $bunga = Bunga::with('kategori')->get();
+        $bunga = Bunga::with(['kategori', 'images'])->get();
 
         return view('admin.bunga.index', compact('bunga'));
     }
@@ -37,19 +38,27 @@ class BungaController extends Controller
     {
         $request->validate([
             'kategori_id' => 'required|exists:kategori,kategori_id',
-            'nama_bunga'  => 'required|string|max:100',
-            'harga'       => 'required|numeric|min:0',
-            'stok'        => 'required|numeric|min:0',
-            'deskripsi'   => 'nullable|string',
+            'nama_bunga' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'stok' => 'required|numeric|min:0',
+            'deskripsi' => 'nullable|string',
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        Bunga::create([
+        $bunga = Bunga::create([
             'kategori_id' => $request->kategori_id,
-            'nama_bunga'  => $request->nama_bunga,
-            'harga'       => $request->harga,
-            'stok'        => $request->stok,
-            'deskripsi'   => $request->deskripsi,
+            'nama_bunga' => $request->nama_bunga,
+            'harga' => $request->harga,
+            'stok' => $request->stok,
+            'deskripsi' => $request->deskripsi,
         ]);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $path = $image->store('bunga-images', 'public');
+                $bunga->images()->create(['image_path' => $path]);
+            }
+        }
 
         return redirect()->route('bunga.index')
             ->with('success', 'Data bunga berhasil ditambahkan!');
@@ -68,9 +77,9 @@ class BungaController extends Controller
      */
     public function edit(string $id)
     {
-        $dataBunga = Bunga::findOrFail($id);
-        $kategori  = Kategori::all(); // Untuk opsi dropdown kategori
-        
+        $dataBunga = Bunga::with('images')->findOrFail($id);
+        $kategori = Kategori::all(); // Untuk opsi dropdown kategori
+
         return view('admin.bunga.edit', compact('dataBunga', 'kategori'));
     }
 
@@ -81,21 +90,29 @@ class BungaController extends Controller
     {
         $request->validate([
             'kategori_id' => 'required|exists:kategori,kategori_id',
-            'nama_bunga'  => 'required|string|max:100',
-            'harga'       => 'required|numeric|min:0',
-            'stok'        => 'required|numeric|min:0',
-            'deskripsi'   => 'nullable|string',
+            'nama_bunga' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'stok' => 'required|numeric|min:0',
+            'deskripsi' => 'nullable|string',
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $bunga = Bunga::findOrFail($id);
-        
+
         $bunga->update([
             'kategori_id' => $request->kategori_id,
-            'nama_bunga'  => $request->nama_bunga,
-            'harga'       => $request->harga,
-            'stok'        => $request->stok,
-            'deskripsi'   => $request->deskripsi,
+            'nama_bunga' => $request->nama_bunga,
+            'harga' => $request->harga,
+            'stok' => $request->stok,
+            'deskripsi' => $request->deskripsi,
         ]);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $path = $image->store('bunga-images', 'public');
+                $bunga->images()->create(['image_path' => $path]);
+            }
+        }
 
         return redirect()->route('bunga.index')
             ->with('success', 'Data bunga berhasil diperbarui!');
@@ -106,10 +123,25 @@ class BungaController extends Controller
      */
     public function destroy(string $id)
     {
-        $bunga = Bunga::findOrFail($id);
+        $bunga = Bunga::with('images')->findOrFail($id);
+
+        // Hapus semua file gambar fisik di storage sebelum data bunga dihapus
+        foreach ($bunga->images as $image) {
+            Storage::disk('public')->delete($image->image_path);
+        }
+
         $bunga->delete();
 
         return redirect()->route('bunga.index')
             ->with('success', 'Data bunga berhasil dihapus!');
+    }
+
+    public function deleteImage($id)
+    {
+        $image = BungaImage::findOrFail($id);
+        Storage::disk('public')->delete($image->image_path);
+        $image->delete();
+
+        return back()->with('success', 'Foto produk berhasil dihapus.');
     }
 }

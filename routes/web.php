@@ -11,7 +11,7 @@ use App\Models\Bunga;
 
 // Halaman Guest
 Route::get('/', function () {
-    $flowers = Bunga::with('kategori')->get();
+    $flowers = Bunga::with(['kategori', 'images'])->get();
     return view('guest.home', compact('flowers'));
 })->name('home');
 
@@ -23,6 +23,7 @@ Route::middleware(['checkislogin', 'checkrole:Admin'])->group(function () {
 
     Route::resource('pelanggan', PelangganController::class);
     Route::resource('bunga', BungaController::class);
+    Route::delete('/bunga/image/{id}', [BungaController::class, 'deleteImage'])->name('bunga.image.delete');
     Route::resource('kategori', KategoriController::class);
     Route::resource('user', UserController::class);
 });
