@@ -29,6 +29,11 @@
     <span class="nav-text">Kategori</span>
   </a>
 
+  <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+    <span class="nav-icon"><i class="bi bi-bag-check"></i></span>
+    <span class="nav-text">Pesanan Masuk</span>
+  </a>
+
   <a class="nav-link {{ request()->routeIs('user.*') ? 'active' : '' }}" href="{{ route('user.index') }}">
     <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
     <span class="nav-text">User</span>
