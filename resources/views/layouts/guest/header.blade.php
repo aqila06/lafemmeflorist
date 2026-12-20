@@ -10,24 +10,25 @@
         <li><a href="#subscription" style="white-space: nowrap;">Kategori</a></li>
         <li><a href="#story" style="white-space: nowrap;">Tentang Kami</a></li>
         <li><a href="#services" style="white-space: nowrap;">Layanan</a></li>
-        <li><a href="#delivery" style="white-space: nowrap;">Pengiriman</a></li>
+        <li><a href="{{ route('orders.index') }}" style="white-space: nowrap;">Pesanan Saya</a></li>
       </ul>
 
       <div class="nav-actions" style="flex-shrink: 0; white-space: nowrap;">
-        <button type="button" class="cart-pill" data-cart-open aria-label="Open shopping bag">
+        <a href="{{ route('cart.index') }}" class="cart-pill text-decoration-none" aria-label="Open shopping bag">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
             <path d="M3 6h18" />
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
           <span>Keranjang</span>
-          <span class="cart-count" aria-live="polite">0</span>
-        </button>
+          <span class="cart-count" aria-live="polite">{{ collect(session('cart', []))->sum('qty') }}</span>
+        </a>
 
         @if(Auth::check())
           <div class="d-none d-lg-inline-flex align-items-center gap-2" style="white-space: nowrap;">
             <a href="{{ route('profile.edit') }}"
-              class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark" title="Edit Profil ({{ Auth::user()->name }})">
+              class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark"
+              title="Edit Profil ({{ Auth::user()->name }})">
               @if(Auth::user()->profile_photo)
                 <img src="{{ asset('storage/' . Auth::user()->profile_photo) }}" alt="Foto Profil"
                   style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b54865;">

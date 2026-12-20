@@ -10,7 +10,8 @@
         <div class="hero-copy">
           <span class="eyebrow">LAFEMME FLORIST — FRESH FLOWERS</span>
           <h1>Beautiful flowers, made with <em>love</em> for every moment</h1>
-          <p class="hero-lead">Temukan rangkaian bunga dan buket cantik untuk setiap momen spesial. Dibuat dengan penuh perhatian untuk menyampaikan perasaan, menghadirkan kebahagiaan, dan membuat hari terasa lebih istimewa.</p>
+          <p class="hero-lead">Temukan rangkaian bunga dan buket cantik untuk setiap momen spesial. Dibuat dengan penuh
+            perhatian untuk menyampaikan perasaan, menghadirkan kebahagiaan, dan membuat hari terasa lebih istimewa.</p>
           <div class="hero-cta">
             <a href="{{ route('login') }}" class="btn btn-rose">MASUK KE AKUN</a>
             <a href="{{ route('register') }}" class="btn btn-outline">DAFTAR SEKARANG</a>
@@ -32,7 +33,8 @@
         </div>
 
         <div class="hero-figure">
-          <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="A hand-tied bouquet" width="720" height="900" fetchpriority="high">
+          <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="A hand-tied bouquet" width="720" height="900"
+            fetchpriority="high">
         </div>
       </div>
     </div>
@@ -46,24 +48,26 @@
         <h2 class="section-title">Koleksi Bunga Terbaru</h2>
       </div>
 
+      @if(session('success'))
+        <div class="alert alert-success text-center mt-3 rounded-pill">{{ session('success') }}</div>
+      @endif
+
       <div class="product-grid mt-4" id="featured-grid">
         @forelse($flowers as $flower)
-          <article class="product-card reveal"
-                   style="cursor: pointer;"
-                   data-bs-toggle="modal"
-                   data-bs-target="#detailBunga{{ $flower->id }}">
+          <article class="product-card reveal" style="cursor: pointer;" data-bs-toggle="modal"
+            data-bs-target="#detailBunga{{ $flower->bunga_id }}">
             <div class="product-media">
               <span class="product-tag">{{ $flower->kategori?->nama_kategori ?? 'Umum' }}</span>
               @if ($flower->images->count())
-                <img src="{{ asset('storage/' . $flower->images->first()->image_path) }}"
-                     alt="{{ $flower->nama_bunga }}" width="400" height="400" loading="lazy">
+                <img src="{{ asset('storage/' . $flower->images->first()->image_path) }}" alt="{{ $flower->nama_bunga }}"
+                  width="400" height="400" loading="lazy">
               @else
-                <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}"
-                     alt="{{ $flower->nama_bunga }}" width="400" height="400" loading="lazy">
+                <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="{{ $flower->nama_bunga }}" width="400"
+                  height="400" loading="lazy">
               @endif
             </div>
             <div class="product-body">
-              <h3>{{ $flower->nama_bunga }}</h3>
+              <h3 class="text-truncate" title="{{ $flower->nama_bunga }}">{{ $flower->nama_bunga }}</h3>
               <div class="product-foot">
                 <span class="product-price">Rp {{ number_format($flower->harga, 0, ',', '.') }}</span>
               </div>
@@ -71,7 +75,7 @@
           </article>
 
           <!-- Modal Detail Bunga -->
-          <div class="modal fade" id="detailBunga{{ $flower->id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal fade" id="detailBunga{{ $flower->bunga_id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
               <div class="modal-content rounded-4 border-0">
                 <div class="modal-header border-0 pb-0">
@@ -83,24 +87,19 @@
                     <div class="col-md-6">
                       @if ($flower->images->count())
                         <img src="{{ asset('storage/' . $flower->images->first()->image_path) }}"
-                             alt="{{ $flower->nama_bunga }}"
-                             class="img-fluid rounded-4 w-100"
-                             style="max-height: 320px; object-fit: cover;">
+                          alt="{{ $flower->nama_bunga }}" class="img-fluid rounded-4 w-100"
+                          style="max-height: 320px; object-fit: cover;">
                         @if ($flower->images->count() > 1)
                           <div class="d-flex gap-2 mt-2 flex-wrap">
                             @foreach ($flower->images as $img)
-                              <img src="{{ asset('storage/' . $img->image_path) }}"
-                                   alt="{{ $flower->nama_bunga }}"
-                                   class="rounded-3 border"
-                                   style="width: 60px; height: 60px; object-fit: cover;">
+                              <img src="{{ asset('storage/' . $img->image_path) }}" alt="{{ $flower->nama_bunga }}"
+                                class="rounded-3 border" style="width: 60px; height: 60px; object-fit: cover;">
                             @endforeach
                           </div>
                         @endif
                       @else
-                        <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}"
-                             alt="{{ $flower->nama_bunga }}"
-                             class="img-fluid rounded-4 w-100"
-                             style="max-height: 320px; object-fit: cover;">
+                        <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="{{ $flower->nama_bunga }}"
+                          class="img-fluid rounded-4 w-100" style="max-height: 320px; object-fit: cover;">
                       @endif
                     </div>
                     <div class="col-md-6">
@@ -114,6 +113,13 @@
                       <p class="text-muted mb-0">
                         {{ $flower->deskripsi ?? 'Rangkaian bunga segar pilihan dari LaFemme Florist.' }}
                       </p>
+
+                      <form action="{{ route('cart.add', $flower->bunga_id) }}" method="POST" class="mt-3">
+                        @csrf
+                        <button type="submit" class="btn rounded-pill text-white px-4" style="background-color: #b54865;">
+                          + Tambah ke Keranjang
+                        </button>
+                      </form>
                     </div>
                   </div>
                 </div>
@@ -166,17 +172,20 @@
           <span class="eyebrow">Tentang Kami</span>
           <h2 class="section-title">Dirangkai dengan Sepenuh Hati</h2>
           <p class="text-muted">
-            LaFemme Florist hadir untuk membantu kamu menyampaikan perasaan melalui rangkaian bunga segar berkualitas tinggi. Setiap buket dibuat dengan perpaduan warna yang lembut, elegan, dan tahan lama untuk setiap momen berharga.
+            LaFemme Florist hadir untuk membantu kamu menyampaikan perasaan melalui rangkaian bunga segar berkualitas
+            tinggi. Setiap buket dibuat dengan perpaduan warna yang lembut, elegan, dan tahan lama untuk setiap momen
+            berharga.
           </p>
         </div>
         <div class="col-lg-6 text-center">
-          <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="Tentang LaFemme Florist" class="img-fluid rounded-4" style="max-height: 360px; object-fit: cover;">
+          <img src="{{ asset('assets-guest/img/hero-bouquet.jpg') }}" alt="Tentang LaFemme Florist"
+            class="img-fluid rounded-4" style="max-height: 360px; object-fit: cover;">
         </div>
       </div>
     </div>
   </section>
 
-  <!-- LAYANAN -->
+  <!-- LAYANAN (Bisa Diklik ke Katalog Buket) -->
   <section class="section" id="services" style="background-color: #faf6f3;">
     <div class="container">
       <div class="text-center reveal">
@@ -186,36 +195,48 @@
 
       <div class="row g-4 mt-3">
         <div class="col-md-4">
-          <div class="p-4 rounded-4 h-100 bg-white border">
-            <h5 class="mb-2">Buket Custom</h5>
-            <p class="text-muted small mb-0">Sesuaikan warna, jenis bunga, dan kartu ucapan sesuai keinginanmu.</p>
-          </div>
+          <a href="#shop" class="text-decoration-none text-dark d-block h-100">
+            <div class="p-4 rounded-4 h-100 bg-white border shadow-sm">
+              <h5 class="mb-2" style="color: #b54865;">Buket Custom</h5>
+              <p class="text-muted small mb-0">Sesuaikan warna, jenis bunga, dan kartu ucapan sesuai keinginanmu.</p>
+            </div>
+          </a>
         </div>
         <div class="col-md-4">
-          <div class="p-4 rounded-4 h-100 bg-white border">
-            <h5 class="mb-2">Bunga Segar Harian</h5>
-            <p class="text-muted small mb-0">Dipilih setiap hari agar tetap segar, wangi, dan indah lebih lama.</p>
-          </div>
+          <a href="#shop" class="text-decoration-none text-dark d-block h-100">
+            <div class="p-4 rounded-4 h-100 bg-white border shadow-sm">
+              <h5 class="mb-2" style="color: #b54865;">Bunga Segar Harian</h5>
+              <p class="text-muted small mb-0">Dipilih setiap hari agar tetap segar, wangi, dan indah lebih lama.</p>
+            </div>
+          </a>
         </div>
         <div class="col-md-4">
-          <div class="p-4 rounded-4 h-100 bg-white border">
-            <h5 class="mb-2">Hadiah & Event</h5>
-            <p class="text-muted small mb-0">Melayani kebutuhan wisuda, ulang tahun, anniversary, dan acara spesial lainnya.</p>
-          </div>
+          <a href="#shop" class="text-decoration-none text-dark d-block h-100">
+            <div class="p-4 rounded-4 h-100 bg-white border shadow-sm">
+              <h5 class="mb-2" style="color: #b54865;">Hadiah & Event</h5>
+              <p class="text-muted small mb-0">Melayani kebutuhan wisuda, ulang tahun, anniversary, dan acara spesial
+                lainnya.</p>
+            </div>
+          </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PENGIRIMAN -->
+  <!-- PESANAN SAYA & PENGIRIMAN -->
   <section class="section" id="delivery">
     <div class="container">
       <div class="text-center reveal">
-        <span class="eyebrow center">Pengiriman</span>
+        <span class="eyebrow center">Pengiriman & Riwayat</span>
         <h2 class="section-title">Cepat, Aman & Tepat Waktu</h2>
         <p class="text-muted mx-auto" style="max-width: 640px;">
-          Kami melayani pengiriman di hari yang sama (same-day delivery) dengan pengemasan khusus agar rangkaian bunga tetap rapi dan segar sampai ke tangan penerima.
+          Kami melayani pengiriman di hari yang sama (same-day delivery) dengan pengemasan khusus agar rangkaian bunga
+          tetap rapi dan segar sampai ke tangan penerima.
         </p>
+        <a href="{{ Route::has('orders.index') ? route('orders.index') : route('cart.index') }}"
+          class="btn rounded-pill text-white px-4 mt-2" style="background-color: #b54865;">
+          Cek Pesanan Saya
+        </a>
       </div>
     </div>
   </section>
