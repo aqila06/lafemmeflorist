@@ -13,8 +13,14 @@
           <p class="hero-lead">Temukan rangkaian bunga dan buket cantik untuk setiap momen spesial. Dibuat dengan penuh
             perhatian untuk menyampaikan perasaan, menghadirkan kebahagiaan, dan membuat hari terasa lebih istimewa.</p>
           <div class="hero-cta">
-            <a href="{{ route('login') }}" class="btn btn-rose">MASUK KE AKUN</a>
-            <a href="{{ route('register') }}" class="btn btn-outline">DAFTAR SEKARANG</a>
+            @guest
+              <a href="{{ route('login') }}" class="btn btn-rose">MASUK KE AKUN</a>
+              <a href="{{ route('register') }}" class="btn btn-outline">DAFTAR SEKARANG</a>
+            @else
+              <a href="#shop" class="btn btn-rose">LIHAT KATALOG</a>
+              <a href="{{ Route::has('orders.index') ? route('orders.index') : route('cart.index') }}"
+                class="btn btn-outline">PESANAN SAYA</a>
+            @endguest
           </div>
           <div class="hero-meta">
             <div>

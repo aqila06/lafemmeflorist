@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->unsignedBigInteger('bunga_id');
+            $table->unsignedInteger('bunga_id'); 
             $table->integer('qty');
             $table->integer('harga_satuan');
             $table->timestamps();
